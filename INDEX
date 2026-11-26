@@ -80,7 +80,7 @@
 
   <!-- HOME -->
   <section id="home" hidden>
-    <img class="logo" src="logo.png" alt="Logo de La Tienda"
+    <img class="logo" src="LOGO.png" alt="Logo de La Tienda"
          onerror="this.outerHTML='<div class=&quot;logo-placeholder&quot;>Sube tu imagen como logo.png</div>'">
     <h1>La Tienda</h1>
     <p>Elige cómo quieres entrar.</p>
