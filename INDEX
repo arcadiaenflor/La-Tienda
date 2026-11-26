@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La Tienda</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #14161a;
+    --surface: #1b1e23;
+    --line: #2f343b;
+    --text: #d8d5cd;
+    --muted: #8c9199;
+    --accent: #b3a27a;
+    --error: #c27a72;
+    --ok: #8fae92;
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  *, *::before, *::after { box-sizing: inherit; }
+  html { height: 100%; }
+  body {
+    margin: 0; min-height: 100%;
+    background: var(--bg); color: var(--text);
+    font: 16px/1.6 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 2rem 1.25rem;
+  }
+  main { width: 100%; max-width: 26rem; text-align: center; }
+  .logo { display: block; margin: 0 auto 1.5rem; max-width: 12rem; max-height: 12rem; }
+  .logo-placeholder {
+    width: 9rem; height: 9rem; margin: 0 auto 1.5rem;
+    border: 1px dashed var(--line); display: grid; place-items: center;
+    color: var(--muted); font-size: .85rem; padding: 1rem;
+  }
+  h1 {
+    font: 400 2.4rem/1.1 "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif;
+    letter-spacing: .04em; margin: 0 0 .5rem;
+  }
+  h2 { font: 400 1.6rem/1.2 "Iowan Old Style", Palatino, Georgia, serif; margin: 0 0 .5rem; }
+  p { margin: 0 0 1.5rem; color: var(--muted); }
+  .stack { display: flex; flex-direction: column; gap: .75rem; }
+  button, .btn {
+    font: inherit; color: var(--text); background: var(--surface);
+    border: 1px solid var(--line); padding: .85rem 1.25rem; cursor: pointer;
+    width: 100%; text-align: center; transition: border-color .15s, background .15s;
+  }
+  button:hover { border-color: var(--accent); background: #20242a; }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button.primary { border-color: var(--accent); color: var(--accent); }
+  button.link {
+    background: none; border: none; color: var(--muted); width: auto;
+    padding: .5rem; margin-top: 1rem; text-decoration: underline;
+  }
+  button.link:hover { color: var(--text); background: none; }
+  form { text-align: left; }
+  label { display: block; font-size: .9rem; color: var(--muted); margin: 0 0 .25rem; }
+  input {
+    width: 100%; font: inherit; color: var(--text); background: var(--bg);
+    border: 1px solid var(--line); padding: .7rem .8rem; margin-bottom: 1rem;
+  }
+  .msg { min-height: 1.5rem; margin: 0 0 1rem; font-size: .95rem; }
+  .msg.error { color: var(--error); }
+  .msg.ok { color: var(--ok); }
+  .fee {
+    border: 1px solid var(--line); background: var(--surface);
+    padding: 1.5rem 1rem; margin-bottom: 1rem;
+  }
+  .fee .amount { font: 400 2.2rem/1.1 "Iowan Old Style", Palatino, Georgia, serif; color: var(--accent); }
+  .fee .label { color: var(--muted); font-size: .95rem; margin-top: .4rem; }
+  .panel { border: 1px solid var(--line); background: var(--surface); padding: 1.5rem; text-align: left; margin-bottom: 1rem; }
+  .panel p { margin: 0; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+
+  <!-- HOME -->
+  <section id="home" hidden>
+    <img class="logo" src="logo.png" alt="Logo de La Tienda"
+         onerror="this.outerHTML='<div class=&quot;logo-placeholder&quot;>Sube tu imagen como logo.png</div>'">
+    <h1>La Tienda</h1>
+    <p>Elige cómo quieres entrar.</p>
+    <div class="stack">
+      <button data-go="compradores">Compradores</button>
+      <button data-go="vendedores">Vendedores</button>
+    </div>
+  </section>
+
+  <!-- COMPRADORES / VENDEDORES (misma plantilla, se rellena por JS) -->
+  <section id="role" hidden>
+    <h2 id="role-title"></h2>
+    <p id="role-sub"></p>
+
+    <div id="role-menu" class="stack">
+      <button id="btn-login">Usuario y contraseña</button>
+      <button id="btn-new">Nuevo usuario</button>
+      <button class="link" data-go="home">Volver al inicio</button>
+    </div>
+
+    <form id="login-form" hidden autocomplete="off">
+      <label for="user">Usuario</label>
+      <input id="user" name="user" type="text" required>
+      <label for="pass">Contraseña</label>
+      <input id="pass" name="pass" type="password" required>
+      <div id="login-msg" class="msg" role="status"></div>
+      <button type="submit" class="primary">Entrar</button>
+      <div style="text-align:center"><button type="button" class="link" data-back>Volver</button></div>
+    </form>
+
+    <div id="new-box" hidden>
+      <div class="fee">
+        <div class="amount" id="fee-amount"></div>
+        <div class="label">Cuota de membresía</div>
+      </div>
+      <div id="new-msg" class="msg" role="status"></div>
+      <button id="btn-pay" class="primary"></button>
+      <button type="button" class="link" data-back>Volver</button>
+    </div>
+
+    <div id="welcome" hidden>
+      <div class="panel">
+        <p id="welcome-text"></p>
+      </div>
+      <button data-go="home">Cerrar sesión</button>
+    </div>
+  </section>
+
+</main>
+
+<script>
+/* ============================================================
+   CONFIGURACIÓN PARA EL DIRECTOR DE JUEGO
+   Edita aquí cuotas, textos y usuarios válidos.
+   Ojo: esto es una ayuda de juego, no un sistema seguro;
+   cualquiera que abra el código fuente puede ver las claves.
+   ============================================================ */
+const CONFIG = {
+  compradores: {
+    titulo: "Compradores",
+    subtitulo: "Acceso para miembros compradores.",
+    cuota: "5000$",
+    botonPago: "Abonar 5000$ para ser miembro",
+    mensajePago: "Pago pendiente. Ponte en contacto con la administración para completar tu alta.",
+    usuarios: {
+      // "usuario": "contraseña"
+      "comprador1": "clave1"
+    },
+    bienvenida: "Sesión iniciada. Aquí irá el catálogo para compradores."
+  },
+  vendedores: {
+    titulo: "Vendedores",
+    subtitulo: "Acceso para miembros vendedores.",
+    cuota: "1000$",
+    botonPago: "Abonar 1000$ para ser miembro",
+    mensajePago: "Pago pendiente. Ponte en contacto con la administración para completar tu alta.",
+    usuarios: {
+      "vendedor1": "clave1"
+    },
+    bienvenida: "Sesión iniciada. Aquí irá el panel de vendedores."
+  }
+};
+
+const $ = id => document.getElementById(id);
+const views = ["home", "role"];
+let current = null;
+
+function show(id) { views.forEach(v => $(v).hidden = (v !== id)); }
+
+function resetRole() {
+  ["login-form", "new-box", "welcome"].forEach(id => $(id).hidden = true);
+  $("role-menu").hidden = false;
+  $("login-form").reset();
+  $("login-msg").textContent = ""; $("login-msg").className = "msg";
+  $("new-msg").textContent = ""; $("new-msg").className = "msg";
+  $("role-sub").hidden = false;
+}
+
+function route() {
+  const hash = location.hash.replace("#", "");
+  if (CONFIG[hash]) {
+    current = hash;
+    const c = CONFIG[hash];
+    $("role-title").textContent = c.titulo;
+    $("role-sub").textContent = c.subtitulo;
+    $("fee-amount").textContent = c.cuota;
+    $("btn-pay").textContent = c.botonPago;
+    resetRole();
+    show("role");
+  } else {
+    current = null;
+    show("home");
+  }
+}
+
+document.addEventListener("click", e => {
+  const go = e.target.closest("[data-go]");
+  if (go) { location.hash = go.dataset.go === "home" ? "" : go.dataset.go; if (!location.hash) route(); return; }
+  if (e.target.closest("[data-back]")) resetRole();
+});
+
+$("btn-login").onclick = () => { $("role-menu").hidden = true; $("login-form").hidden = false; $("user").focus(); };
+$("btn-new").onclick = () => { $("role-menu").hidden = true; $("new-box").hidden = false; };
+
+$("btn-pay").onclick = () => {
+  const m = $("new-msg");
+  m.textContent = CONFIG[current].mensajePago;
+  m.className = "msg error";
+};
+
+$("login-form").addEventListener("submit", e => {
+  e.preventDefault();
+  const c = CONFIG[current];
+  const u = $("user").value.trim(), p = $("pass").value;
+  const m = $("login-msg");
+  if (Object.prototype.hasOwnProperty.call(c.usuarios, u) && c.usuarios[u] === p) {
+    $("login-form").hidden = true; $("role-sub").hidden = true;
+    $("welcome-text").textContent = c.bienvenida;
+    $("welcome").hidden = false;
+  } else {
+    m.textContent = "Usuario o contraseña incorrectos.";
+    m.className = "msg error";
+  }
+});
+
+window.addEventListener("hashchange", route);
+route();
+</script>
+</body>
+</html>
